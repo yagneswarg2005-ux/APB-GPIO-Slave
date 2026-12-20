@@ -1,0 +1,25 @@
+name: RTL regression
+on:
+  push:
+    branches: [main, portfolio/apb-gpio]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Run self-checking APB GPIO regression
+        run: make test
+      - name: Upload waveform
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apb-gpio-waveform
+          path: build/apb_gpio.vcd
