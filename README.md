@@ -5,6 +5,63 @@
 ![Interface](https://img.shields.io/badge/Bus-AMBA%20APB-216D5C)
 ![Verification](https://img.shields.io/badge/Verification-Self--checking%20testbench-7157A4)
 
+## AMBA and APB fundamentals
+
+### What is AMBA?
+
+**AMBA (Advanced Microcontroller Bus Architecture)** is Arm's open family of communication specifications for connecting processors, memories, accelerators and peripherals within a System-on-Chip (SoC). Instead of a custom interface for every hardware block, AMBA provides a common way for IP blocks to exchange control and data.
+
+<p align="center">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/c/c0/AMBA-3.JPG" alt="AMBA 3 bus hierarchy showing system interconnects and peripheral buses" width="600">
+</p>
+
+*AMBA 3 bus hierarchy — Vebar, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:AMBA-3.JPG), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), unchanged. This historical diagram illustrates the bus hierarchy; newer SoCs may use different interconnects.*
+
+### Main AMBA protocols
+
+| Protocol | Main characteristic | Typical applications |
+|---|---|---|
+| **APB** — Advanced Peripheral Bus | Simple, non-pipelined register transactions | GPIO, UART, timers, configuration |
+| **AHB / AHB-Lite** — Advanced High-performance Bus | Pipelined address and data phases; burst support | Embedded CPUs, DMA, on-chip memories |
+| **AXI / AXI4** — Advanced eXtensible Interface | Independent channels, bursts and outstanding transactions | Memory controllers, accelerators, high-bandwidth SoCs |
+| **AXI4-Lite** | Simpler memory-mapped AXI; single-beat transactions | Control and status registers |
+| **AXI4-Stream** | Address-free data streaming with VALID/READY handshake | DSP pipelines, video and AI data paths |
+| **ACE** — AXI Coherency Extensions | Hardware cache-coherent communication | Shared-memory multicore systems |
+| **CHI** — Coherent Hub Interface | Scalable, packet-based coherent interconnect | Large multicore and high-performance SoCs |
+
+**ASB (Advanced System Bus)** belongs to early AMBA generations and is considered a legacy interface. AMBA protocol selection depends on throughput, latency, hardware complexity and coherency requirements.
+
+### What is APB?
+
+APB is designed for low-bandwidth, memory-mapped peripherals where simplicity and predictable timing matter more than high data throughput. A typical SoC uses an AXI-to-APB or AHB-to-APB bridge to access peripheral registers.
+
+A transfer has at least **two clock cycles**:
+
+1. **SETUP:** PSEL = 1, PENABLE = 0. The requester presents the address, direction and write data (if applicable).
+2. **ACCESS:** PSEL = 1, PENABLE = 1. The peripheral completes the transfer when PREADY = 1 at the rising clock edge. PREADY = 0 extends ACCESS with wait states.
+
+![APB read and write timing diagram, with and without wait states](docs/images/apb-single.svg)
+
+*APB timing examples — Rodrigo Alejandro Melo, [AMBA APB, AHB and AXI](https://github.com/rodrigomelo9/amba/blob/main/images/apb/apb-single.svg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), unchanged. Includes optional APB4 signals for illustration.*
+
+| Key APB signals | Purpose |
+|---|---|
+| PCLK, PRESETn | Bus clock and active-low reset |
+| PADDR, PWRITE | Register address and transfer direction (1 = write, 0 = read) |
+| PSEL, PENABLE | Peripheral selection and ACCESS phase |
+| PWDATA, PRDATA | Write data and read data |
+| PREADY, PSLVERR | Transfer completion and error response (APB3 onward) |
+
+**APB generations:** APB2 provides the basic interface; APB3 adds wait-state/error support; APB4 introduces byte strobes (PSTRB) and protection information (PPROT); APB5 adds optional features such as wake-up signaling and user-defined attributes.
+
+### Why APB for GPIO?
+
+A GPIO is usually configured or read one register at a time. APB provides the necessary addressing, read/write control and error reporting without the overhead of burst transfers and multiple concurrent requests. This makes it a practical choice for a compact control-plane peripheral.
+
+**References:** [Arm AMBA overview](https://www.arm.com/architecture/system-architectures/amba) · [AMBA specifications](https://www.arm.com/architecture/system-architectures/amba/amba-specifications) · [AMBA APB Protocol Specification](https://documentation-service.arm.com/static/63fe2c1356ea36189d4e79f3)
+
+## Project overview
+
 **Design and verification of a parameterized, memory-mapped GPIO peripheral for a System-on-Chip.** Developed as a mini-project for *21ECE469J – VLSI Design and Verification using SystemVerilog*, SRM Institute of Science and Technology, Semester VII.
 
 [RTL](rtl/apb_gpio_v2.sv) · [Testbench](verification/apb_gpio_tb_v2.sv) · [Technical report summary](docs/project_report.md) · [Verification plan](docs/verification.md)
