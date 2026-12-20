@@ -1,0 +1,6 @@
+build/
+*.vvp
+*.vcd
+*.fsdb
+*.log
+work/
