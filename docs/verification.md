@@ -30,3 +30,17 @@ Each of these 14 scenario categories runs in four configurations, covering both 
 Run the reference simulation with `make test`. The VCD is written to `build/apb_gpio.vcd`; in GTKWave inspect PCLK, PRESETn, PSEL, PENABLE, PADDR, PWRITE, PWDATA, PRDATA, PREADY, PSLVERR, gpio_in, gpio_out, gpio_dir and the two synchronizer stages.
 
 The optional concurrent assertion module covers setup-to-access progression, stable control, PREADY, decoding, pin invariants and register stability. It is for a simulator supporting SVA and is not compiled by the Icarus workflow. No formal solver, native covergroup coverage computation, signoff CDC, synthesis, or hardware test claim is made by the open regression.
+
+## Verified reference run — 20 December 2026
+
+[GitHub Actions run](https://github.com/yagneswarg2005-ux/APB-GPIO-Slave/actions/runs/50626265811) completed successfully and uploaded the waveform.
+
+| Width | OUT_MASKED | Scenarios | Transfers | Procedural checks |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 14 | 110 | 2,024 |
+| 8 | 1 | 14 | 138 | 2,696 |
+| 8 | 0 | 14 | 138 | 2,696 |
+| 32 | 1 | 14 | 234 | 5,000 |
+| **Total** | — | **56** | **620** | **12,416** |
+
+These counts are from the reconstructed portable testbench, not the historical report's 104-check assertion/covergroup run.

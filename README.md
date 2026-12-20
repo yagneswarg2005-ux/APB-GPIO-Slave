@@ -83,6 +83,8 @@ The original standalone RTL, simulator logs, complete original testbench and cov
 
 The checked-in reference RTL and portable SystemVerilog testbench were reconstructed from the report's specifications and code excerpts. The testbench covers the same 14 scenario categories, across four configurations (8-bit masked, 8-bit unmasked, 1-bit and 32-bit masked). It checks bus phases, read/write data, errors, output masking, retained values, two-edge synchronization, reset and bit-level rises/falls.
 
+**Verified in [GitHub Actions](https://github.com/yagneswarg2005-ux/APB-GPIO-Slave/actions/runs/50626265811) on 20 December 2026:** 56 scenario runs (14 × 4 configurations), 620 transfers, and 12,416 procedural checks passed, with all required per-bit rise/fall checks complete. The run uploaded an APB GPIO VCD artifact.
+
 ```bash
 make test
 ```
